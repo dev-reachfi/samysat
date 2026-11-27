@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road to 770</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exact test proctor; no decoration, just the work and the clock.
+   IDEA: a test booklet on a desk with a No. 2 pencil and a proctor's timer.
+   PICTURE: the live question itself; on the start screen, the big session count.
+   COLOUR and TYPE: white paper, graphite ink, pencil-yellow accent; serif passages, grotesk interface.
+   LAYOUT: one column to start; booklet spread (passage | question) in a session; review as a stack. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--paper:light-dark(#f4f3f0,#1b1c1f);--ink:light-dark(#16181d,#ecebe8);--mute:light-dark(#5d6068,#a3a5ab);--line:light-dark(#d9d8d3,#33353a);--pen:#f5c400;--penink:#16181d;--ok:light-dark(#1d7a46,#5cc98b);--bad:light-dark(#c2362b,#ff7a6e);--okbg:light-dark(#e6f4ec,#163323);--badbg:light-dark(#fbe9e7,#3a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:21px;margin:0 0 12px;font-weight:800}
+.lede{color:var(--mute);margin:0 0 28px;max-width:62ch}
+.step{border-top:2px solid var(--ink);padding:18px 0 26px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;cursor:pointer;font-weight:600}
+.chip small{font-weight:400;color:var(--mute);margin-left:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.75}
+.chip:disabled{opacity:.4;cursor:default}
+.custom{display:inline-flex;align-items:center;gap:8px;margin-left:4px}
+.custom input{width:84px;min-height:44px;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:center;background:var(--paper);border-radius:18px;padding:clamp(20px,3vw,32px);margin:8px 0 34px}
+.plan .big{font-size:clamp(40px,7vw,72px);font-weight:800;line-height:1}
+.plan .big span{font-size:.42em;font-weight:600;color:var(--mute)}
+.plan p{margin:8px 0 0;color:var(--mute)}
+.go{min-height:56px;padding:12px 30px;border:0;border-radius:14px;background:var(--pen);color:var(--penink);font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 3px 0 #b38f00}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 #b38f00}
+.btn{min-height:44px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:12px;background:var(--bg);font-weight:600;cursor:pointer}
+.btn.quiet{border-color:var(--line)}
+.hist{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hist td,.hist th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+.hist th{font-size:13px;color:var(--mute);font-weight:600}
+.hist .n{text-align:right;white-space:nowrap}
+details.more{margin-top:28px;color:var(--mute)}details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px}
+.note{font-size:14px;color:var(--mute)}
+/* session */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1180px;margin:0 auto;padding:10px max(4vw,16px);display:flex;align-items:center;gap:12px}
+.bar .pos{font-weight:600}
+.clock{margin-left:auto;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;padding:2px 14px;border-radius:10px;background:var(--paper);white-space:nowrap}
+.clock.low{background:var(--bad);color:#fff}
+.spread{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:18px}
+.spread>div{padding:clamp(18px,3vw,32px)}
+.passage{background:var(--paper);font-family:"Source Serif 4",Georgia,serif;font-size:17.5px;line-height:1.65}
+.passage p{margin:0 0 14px;white-space:pre-line}
+.passage img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;border-radius:8px;background:#fff;padding:8px}
+.imgwrap{overflow-x:auto}.swipe{display:none;margin:8px 0 0}
+.spread.one{grid-template-columns:minmax(0,1fr)}.spread.one>div:last-child{max-width:760px}
+.skill{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:10px}
+.stem{font-weight:600;font-size:17px;margin:0 0 16px}
+.choice{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;width:100%;text-align:left;padding:12px 14px;margin:0 0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;font-family:"Source Serif 4",Georgia,serif;font-size:16.5px;line-height:1.5}
+.choice .l{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ink);font:700 15px "Schibsted Grotesk",sans-serif}
+.choice[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.choice[aria-pressed=true] .l{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.nav .sp{flex:1}
+.flag[aria-pressed=true]{background:var(--pen);color:var(--penink);border-color:var(--pen)}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dot{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:13px;font-weight:600;cursor:pointer;position:relative}
+.dot.ans{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot.cur{outline:3px solid var(--pen);outline-offset:1px}
+.dot.fl::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--pen);border:2px solid var(--bg)}
+.veil{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:20}
+.dlg{background:var(--bg);border-radius:16px;padding:26px;max-width:420px;width:100%}
+.dlg p{margin:0 0 18px}.dlg .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+/* results */
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:end;margin:6px 0 26px}
+.score .big{font-size:clamp(56px,10vw,104px);font-weight:800;line-height:.95}
+.score .big small{font-size:.4em;color:var(--mute);font-weight:600}
+.banner{display:inline-block;background:var(--pen);color:var(--penink);font-weight:800;padding:4px 12px;border-radius:8px;margin-bottom:12px}
+.rows{display:grid;gap:10px;margin:0 0 26px}
+.r{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:15px}
+.r .track{height:14px;background:var(--paper);border-radius:7px;overflow:hidden}
+.r .fill{height:100%;background:var(--ink)}
+.r .fill.low{background:var(--bad)}
+.r .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tip{background:var(--paper);border-left:4px solid var(--pen);padding:14px 18px;border-radius:0 12px 12px 0;margin:0 0 26px;max-width:75ch}
+.item{border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden}
+.item>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;padding:14px 18px;flex-wrap:wrap}
+.item>summary::-webkit-details-marker{display:none}
+.tag{font-size:13px;font-weight:800;padding:3px 10px;border-radius:6px;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.skip{background:var(--paper);color:var(--mute)}
+.item .body{padding:0 18px 18px}
+.item .passage{border-radius:10px;padding:18px;margin-bottom:14px}
+.mk{cursor:default}
+.mk.right{border-color:var(--ok);background:var(--okbg)}.mk.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.mk.wrong{border-color:var(--bad);background:var(--badbg)}.mk.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.why{margin:12px 0 0;padding:14px 16px;border-radius:10px;background:var(--paper);font-size:15.5px}
+.why b{display:block;margin-bottom:4px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.seg button{min-height:44px;padding:8px 16px;border:0;background:var(--bg);cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:30}
+.proj{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 28px;align-items:center;border:2px solid var(--ink);border-radius:18px;padding:18px 22px;margin:0 0 28px}
+.proj .plabel{font-size:13px;font-weight:600;color:var(--mute)}
+.proj .pnum{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.proj.big .pnum{font-size:clamp(56px,9vw,88px)}
+.ptrack{position:relative;height:16px;background:var(--paper);border-radius:8px;margin:22px 0 8px}
+.pfill{height:100%;border-radius:8px;background:var(--pen);transition:width .6s}
+.pmark{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--ink)}
+.pmark span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap}
+.chipscore{font-weight:800;padding:4px 12px;border-radius:10px;border:2px solid var(--pen);font-variant-numeric:tabular-nums}
+.clock.paused{opacity:.55}
+.answers td:nth-child(4),.answers td:nth-child(5),.answers th:nth-child(4),.answers th:nth-child(5){text-align:center;font-weight:700}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.kicker{margin:0 0 10px;font-weight:600;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.qid{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fb{border-radius:14px;padding:16px 18px;margin:6px 0 4px}
+.fb.good{background:var(--okbg)}.fb.miss{background:var(--badbg)}
+.fbhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.fbword{font-size:24px;font-weight:800}.fb.good .fbword{color:var(--ok)}.fb.miss .fbword{color:var(--bad)}
+.delta{font-weight:800;font-variant-numeric:tabular-nums}.delta.up{color:var(--ok)}.delta.down{color:var(--bad)}
+.streak{background:var(--pen);color:var(--penink);font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px}
+.fb p{margin:8px 0}.fb details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.fb .why{background:var(--bg)}
+.choice:disabled{cursor:default;color:inherit;opacity:1}
+.go:disabled{opacity:.45;cursor:default;box-shadow:none}
+.dot.okd{background:var(--ok);color:#fff;border-color:var(--ok)}.dot.badd{background:var(--bad);color:#fff;border-color:var(--bad)}
+.moved{font-weight:700;margin:0 0 14px}.moved.up{color:var(--ok)}.moved.down{color:var(--bad)}
+.item .ihead{display:flex;gap:12px;align-items:center;padding:14px 18px;flex-wrap:wrap}
+.item .spread{margin-top:0}
+@media(max-width:600px){.proj{grid-template-columns:minmax(0,1fr)}.chipscore{display:none}}
+.coach{background:var(--paper);border-top:1px solid var(--line)}
+.coach .in{max-width:1180px;margin:0 auto;padding:10px max(4vw,16px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.cscore{display:flex;align-items:baseline;gap:10px;padding:6px 14px;border-radius:12px;border:2px solid var(--pen);background:var(--bg);transition:background .4s}
+.cscore .plabel{font-size:12px;font-weight:600;color:var(--mute)}
+.cnum{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.cdelta{font-weight:800;font-size:18px;opacity:0;font-variant-numeric:tabular-nums}
+.cdelta.show{opacity:1}.cdelta.up{color:var(--ok)}.cdelta.down{color:var(--bad)}
+.cscore.flashup{border-color:var(--ok);background:var(--okbg)}.cscore.flashdown{border-color:var(--bad);background:var(--badbg)}
+.ctip{font-size:15px;line-height:1.4}
+.remind{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;font-size:15px}
+.remind b{display:block;font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.cdelta.show{animation:pop .5s ease-out}@keyframes pop{0%{transform:scale(1.8)}100%{transform:scale(1)}}}
+@media(max-width:600px){.coach .in{grid-template-columns:minmax(0,1fr);gap:8px}.cnum{font-size:24px}.ctip{font-size:14px}}
+.stepper{display:flex;align-items:center;gap:14px;margin:0 0 22px;font-size:14px;font-weight:600;color:var(--mute)}
+.stepper .sbar{flex:1;max-width:240px;height:8px;background:var(--paper);border-radius:4px;overflow:hidden}
+.stepper .sbar div{height:100%;background:var(--pen)}
+.chips.big .chip{min-height:56px;padding:12px 22px;font-size:17px}
+.nav.wiz{margin-top:34px;max-width:720px}
+.remind.solo{border:0;background:var(--paper);border-radius:12px;padding:14px 18px;max-width:720px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute);font-weight:400}}
+.lform{display:grid;gap:16px;max-width:380px;margin-top:10px}
+.lform label{display:grid;gap:6px;font-weight:600}
+.lform input{min-height:48px;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.err{color:var(--bad);font-weight:600;margin:0}
+/* admin table */.tablebox{max-height:640px;overflow:auto;border:1px solid var(--line);border-radius:12px}.tablebox thead th{position:sticky;top:0;background:var(--bg)}
+.topbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.who{margin-right:4px}
+.count{margin:0 0 22px}
+.todaybox{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;background:var(--pen);color:var(--penink);border-radius:12px;padding:14px 18px;margin:12px 0 14px}
+.todaybox b{font-size:20px}.todaybox.done{background:var(--okbg);color:var(--ok)}
+.plan2 tr.now td{font-weight:700;background:var(--paper)}
+.plan2 .kind{color:var(--mute);font-size:14px}
+.paceg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:8px 0 10px}
+.paceg>div{background:var(--paper);border-radius:12px;padding:14px 16px;display:grid;gap:4px}
+.paceg b{font-size:26px;font-variant-numeric:tabular-nums}.paceg span{font-size:14px;color:var(--mute)}
+.okc{color:var(--ok)}.badc{color:var(--bad)}
+.daycard{border:2px solid var(--ink);border-radius:16px;padding:16px 20px;margin:0 0 26px}
+.dc-date{font-weight:800;font-size:20px;margin-bottom:10px}
+.dc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 22px}
+.dc-grid span{display:block;font-size:13px;color:var(--mute);font-weight:600}.dc-grid b{font-size:17px}
+@media(max-width:860px){.spread{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.plan{grid-template-columns:minmax(0,1fr)}.go{width:100%}.score{grid-template-columns:minmax(0,1fr)}.r{grid-template-columns:minmax(0,1fr) 5em}.r .track{grid-column:1/-1;grid-row:2}.clock{font-size:22px}.bar .note{display:none}.bar .btn{padding:8px 12px}.imgwrap img{max-width:none;width:720px}.swipe{display:block}.bar .pos{white-space:nowrap}.qid{display:none}}
+@media(prefers-reduced-motion:reduce){.pfill{transition:none}}
+@media(prefers-reduced-motion:no-preference){.choice,.chip,.dot{transition:background .12s,border-color .12s}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><h1>Road to 770</h1><p class="lede">Loading questions…</p></div></div>
+<script>
+{
+const PACE = 71; // seconds per question on the real Reading and Writing section
+const LS = 'hardprep.v4';
+const READING = ['Information and Ideas','Craft and Structure'];
+const FOCUS = [
+  {k:'all', label:'Everything', f:q=>true},
+  {k:'reading', label:'All reading', f:q=>READING.includes(q.d)},
+  {k:'coe', label:'Command of Evidence', f:q=>q.s==='Command of Evidence'},
+  {k:'inf', label:'Inferences', f:q=>q.s==='Inferences'},
+  {k:'cid', label:'Central Ideas and Details', f:q=>q.s==='Central Ideas and Details'},
+  {k:'wic', label:'Words in Context', f:q=>q.s==='Words in Context'},
+  {k:'tsp', label:'Text Structure and Purpose', f:q=>q.s==='Text Structure and Purpose'},
+  {k:'ctc', label:'Cross-Text Connections', f:q=>q.s==='Cross-Text Connections'},
+  {k:'gram', label:'Grammar', f:q=>q.d==='Standard English Conventions'},
+  {k:'write', label:'Writing (transitions and notes)', f:q=>q.d==='Expression of Ideas'},
+];
+const TIPS = {
+  'Command of Evidence':'Circle the one word in the claim that has to be proven (or write the comparison a graph must show). Cross out every choice that does not prove that exact word, even if it is true.',
+  'Inferences':'Pick the most cautious conclusion that must be true. Cross out answers that go further than the passage, or that bring in something it never mentions.',
+  'Central Ideas and Details':'Predict the main idea in about six words before reading the choices. The right answer covers the whole text, not one detail.',
+  'Words in Context':'Say a plain word for the blank before looking at the choices, then match it. A fancy word with the wrong shade of meaning is the trap.',
+  'Text Structure and Purpose':'Label what each sentence does (claim, example, contrast, concession) before answering. The question asks what the text does, not what it says.',
+  'Cross-Text Connections':'Sum up each author’s position in a few words first. Wrong answers mix up who holds which view.',
+  'Transitions':'Decide how the two sentences relate (contrast, cause, example, addition) before reading the choices.',
+  'Rhetorical Synthesis':'Underline the goal in the question. The right answer meets that goal exactly, even if other choices sound more complete.',
+  'Boundaries':'Find the subject and verb of each clause first; punctuation follows from how the clauses connect.',
+  'Form, Structure, and Sense':'Find what the word refers to or agrees with (subject, tense, pronoun) before choosing its form.'
+};
+const SHORT = {
+  'Command of Evidence':'Circle the word the claim must prove. A true answer that doesn’t prove it is wrong.',
+  'Inferences':'Pick the most cautious answer that must be true. Too far = wrong.',
+  'Central Ideas and Details':'Say the main idea in six words before you look at the choices.',
+  'Words in Context':'Say your own plain word for the blank first, then match it.',
+  'Text Structure and Purpose':'Ask what the sentence does, not what it says.',
+  'Cross-Text Connections':'Sum up each author in a few words before choosing.',
+  'Transitions':'Name the link first: contrast, cause, example or addition.',
+  'Rhetorical Synthesis':'Underline the goal. The answer must hit that goal exactly.',
+  'Boundaries':'Find each subject and verb before you pick the punctuation.',
+  'Form, Structure, and Sense':'Find what the word agrees with before choosing its form.'
+};
+const RULE = 'Point to the exact words that prove your answer before you choose. If you can’t point to them, it’s wrong.';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const L = 'ABCD';
+let DATA = [], BYID = {};
+// ---- storage: the server database is the source of truth; this browser keeps a copy ----
+let ME = null; // {user, role, name} from the server
+const blank = () => ({seen:[], sessions:[], active:null, hist:[]});
+let store = blank();
+let remote = {seen:[], sessions:[]};
+let saveTimer = null, savePending = false, syncOK = true;
+const LSK = () => LS + '.' + (ME ? ME.user : 'anon');
+function pushState(keep) {
+  savePending = false;
+  return fetch('/api/state', {method:'PUT', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({data: store}), keepalive: !!keep})
+    .then(r => { if (r.status === 401) return signedOutMidway(); if (r.status === 409) return wasReset(); syncOK = r.ok; }).catch(() => { syncOK = false; });
+}
+const save = () => {
+  try { localStorage.setItem(LSK(), JSON.stringify(store)); } catch(e) {}
+  savePending = true; clearTimeout(saveTimer); saveTimer = setTimeout(() => pushState(false), 800);
+};
+async function api(url, opts) {
+  const r = await fetch(url, Object.assign({credentials:'same-origin', headers:{'Content-Type':'application/json'}}, opts || {}));
+  if (r.status === 401) { signedOutMidway(); throw new Error('signed out'); }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function mergeState(server, local) {
+  if (!server) return local || blank();
+  if (!local || (server.resetAt || 0) > (local.resetAt || 0)) return server;
+  const m = new Map(); [...(server.sessions || []), ...(local.sessions || [])].forEach(x => m.set(x.t, x));
+  return {seen:[...new Set([...(server.seen || []), ...(local.seen || [])])], sessions:[...m.values()].sort((a,b) => a.t < b.t ? -1 : 1),
+    hist:(local.hist || []).length > (server.hist || []).length ? local.hist : (server.hist || []), active: local.active || server.active || null, resetAt: server.resetAt || local.resetAt || 0};
+}
+async function loadState() {
+  let local = null; try { local = JSON.parse(localStorage.getItem(LSK()) || 'null'); } catch(e) {}
+  let server = null, ok = true; try { server = (await api('/api/state')).data; } catch(e) { ok = false; }
+  store = Object.assign(blank(), mergeState(server, local));
+  try { localStorage.setItem(LSK(), JSON.stringify(store)); } catch(e) {}
+  if (ok && JSON.stringify(server) !== JSON.stringify(store)) pushState(false);
+  syncOK = ok;
+}
+let pick = {min: 20, focus: 'all', step: 0};
+let tick = null, review = {mode:'miss'};
+
+const seenSet = () => new Set([...store.seen, ...remote.seen]);
+const pool = fk => { const f = FOCUS.find(x => x.k === fk).f, s = seenSet(); return DATA.filter(q => f(q) && !s.has(q.i)); };
+const allSessions = () => { const m = new Map(); [...remote.sessions, ...store.sessions].forEach(x => m.set(x.t, x)); return [...m.values()].sort((a,b) => a.t < b.t ? 1 : -1); };
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const pct = (a,b) => b ? Math.round(100*a/b) + '%' : '—';
+const toast = t => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); };
+
+function planFor(min, fk) {
+  const avail = pool(fk).length;
+  const want = Math.max(1, Math.floor(min*60/PACE));
+  const n = Math.min(want, avail);
+  const secs = n < want ? n*PACE : min*60;
+  return {n, avail, secs, short: n < want};
+}
+
+function viewStart() {
+  clearInterval(tick);
+  const st = pick.step || 0;
+  const p = planFor(pick.min, pick.focus);
+  const left = pool('all').length;
+  const sess = allSessions().slice(0, 8);
+  const steps = `<div class="stepper"><span>Step ${st} of 3</span><div class="sbar"><div style="width:${st/3*100}%"></div></div></div>`;
+  const navBtns = (nextLabel, nextId, dis) => `<div class="nav wiz"><button class="btn quiet" id="back">Back</button><span class="sp"></span><button class="go" id="${nextId}" ${dis?'disabled':''}>${nextLabel}</button></div>`;
+  let body;
+  const daysLine = (() => { const d = Math.round((new Date(TEST_DAY+'T12:00') - new Date(dkey(new Date())+'T12:00'))/86400000); return d > 0 ? d + ' day' + (d>1?'s':'') + ' to test day' : d === 0 ? 'Test day' : 'Practice'; })();
+  const topBar = extra => `<div class="topbtns"><span class="note who">Signed in as ${esc(ME.name)}${isAdmin() ? ' (admin)' : ''}</span><button class="btn quiet" id="signout">Sign out</button>${extra || ''}</div>`;
+  if (isAdmin()) {
+    body = `<div class="top"><div><h1>Road to 770</h1><p class="kicker">Admin dashboard · SAT Reading and Writing · ${daysLine}</p></div>${topBar('<button class="btn" id="ownerreset">Reset Samy’s progress</button>')}</div>
+    <div id="adminpanels"><p class="lede">Loading Samy’s progress…</p></div>
+    <details class="more"><summary>Mark questions Samy already did on paper</summary>
+      <p class="note">Paste the question IDs (the 8-character code at the top of each printed question), separated by spaces or new lines.</p>
+      <textarea id="ids" placeholder="e.g. d5b9ed0d be19faa1"></textarea>
+      <p><button class="btn" id="markdone">Mark as done</button></p></details>`;
+  } else if (st === 0) {
+    body = `<div class="top"><div><h1>Road to 770</h1><p class="kicker">SAT Reading and Writing · ${daysLine}</p></div>${topBar()}</div>
+    <p class="lede">${left} hard questions you haven’t done yet. Answer one at a time and watch your projected score move with every answer.</p>
+    ${syncOK ? '' : '<p class="err">Your latest progress isn’t saved to the server yet. Check your internet connection; it will retry automatically.</p>'}
+    ${scoreCard(true)}
+    ${countdown()}
+    <div class="nav"><button class="go" id="begin">Start practice</button></div>
+    ${pastSessions(sess)}
+    <p class="note">Your progress is saved to the server, so it follows you to any device you sign in on.</p>`;
+  } else if (st === 1) {
+    const dp = planDays(), tr = dp.rows.find(r => r.today), tLeft = tr ? Math.max(0, tr.n - dp.doneToday) : 0;
+    const tMin = tr ? (tr.k in SET_MIN ? SET_MIN[tr.k] : mins(tr.n)) : 0, needMin = tLeft ? Math.min(180, mins(tLeft)) : 0;
+    const todayCard = tr ? `<div class="daycard"><div class="dc-date">${esc(new Date().toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'}))}</div>
+      <div class="dc-grid">
+        <div><span>Today’s commitment</span><b>${tr.n} questions · ${tMin} min</b></div>
+        <div><span>Still to do today</span><b>${tLeft ? `${tLeft} questions · about ${needMin} min` : 'Done for today'}</b></div>
+        <div><span>Goal</span><b>${proj10(projRaw()) >= TARGET ? 'Stay at 770 or above' : `Get 9 of every 10 right to reach ${TARGET}`}</b></div>
+      </div></div>` : '';
+    body = `${steps}${todayCard}<h1>How much uninterrupted time do you have?</h1>
+    <p class="lede">Pick a time you can work without stopping. The clock pauses only while you read feedback.</p>
+    <div class="chips big" id="mins">${[...new Set([10,15,20,25,30,45,64].concat(needMin ? [needMin] : []))].sort((x,y) => x-y).map(m => `<button class="chip" data-m="${m}" aria-pressed="${pick.min===m}">${m} minutes${m===needMin?'<small>today’s plan</small>':m===64?'<small>full section</small>':''}</button>`).join('')}</div>
+    <p><label class="custom">Or type your own <input id="cm" type="number" min="3" max="180" inputmode="numeric" placeholder="min" value="${[10,15,20,25,30,45,64,needMin].includes(pick.min)?'':pick.min}"> minutes</label></p>
+    <p class="note">${pick.min} minutes is about ${Math.max(1,Math.floor(pick.min*60/PACE))} questions at the real test’s pace (${PACE} seconds each).</p>
+    ${navBtns('Next', 'next1', false)}`;
+  } else if (st === 2) {
+    body = `${steps}<h1>What do you want to practice?</h1>
+    <p class="lede">The number shows how many questions you have left in each area.</p>
+    <div class="chips big" id="foc">${FOCUS.map(f => { const n = pool(f.k).length; return `<button class="chip" data-f="${f.k}" aria-pressed="${pick.focus===f.k}" ${n?'':'disabled'}>${esc(f.label)}<small>${n}</small></button>`; }).join('')}</div>
+    ${navBtns('Next', 'next2', !pool(pick.focus).length)}`;
+  } else {
+    body = `${steps}<h1>Ready?</h1>
+    <div class="plan"><div><div class="big">${p.n} <span>questions in ${fmt(p.secs)}</span></div>
+      <p>${esc(FOCUS.find(f => f.k===pick.focus).label)} · ${p.short ? `only ${p.avail} left in this area, so the clock is set to ${Math.round(p.secs/60)} minutes at test pace.` : `the real test’s pace, about ${PACE} seconds a question.`}</p></div></div>
+    <div class="remind solo"><b>Before every answer</b>${RULE}</div>
+    ${navBtns('Start the clock', 'go', !p.n)}`;
+  }
+  app.innerHTML = `<div class="wrap">${body}</div>`;
+  const on = (id, f) => { const el = $('#' + id); if (el) el.onclick = f; };
+  const goStep = n => { pick.step = n; viewStart(); scrollTo(0,0); };
+  on('begin', () => { if (!pick.chosen) { const p = planDays(), t = p.rows.find(r => r.today); if (t) { const l = Math.max(0, t.n - p.doneToday); if (l) pick.min = Math.min(180, mins(l)); } } goStep(1); });
+  on('back', () => goStep(st - 1));
+  on('next1', () => goStep(2));
+  on('next2', () => goStep(3));
+  on('go', () => { pick.step = 0; startSession(); });
+  app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { pick.min = +b.dataset.m; pick.chosen = true; viewStart(); });
+  const cm = $('#cm'); if (cm) cm.onchange = e => { const v = Math.round(+e.target.value); if (v >= 3 && v <= 180) { pick.min = v; pick.chosen = true; viewStart(); } };
+  app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { pick.focus = b.dataset.f; viewStart(); });
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const s = store.sessions.find(x => x.t === b.dataset.t); if (s) { viewResults(s); } });
+  on('ownerreset', askReset);
+  on('signout', signOut);
+  on('allmiss', () => viewReview(null, allMisses(), 0));
+  on('markdone', async () => {
+    const ids = ($('#ids').value.match(/[0-9a-f]{8}/gi) || []).map(x => x.toLowerCase()).filter(x => BYID[x]);
+    if (!ids.length) { toast('No matching question IDs found'); return; }
+    try { await api('/api/admin/mark-done', {method:'POST', body: JSON.stringify({ids})}); toast(ids.length + ' marked as done for Samy'); OV = null; viewStart(); }
+    catch(e) { toast('Could not reach the server. Try again.'); }
+  });
+  if (isAdmin()) loadAdmin(true);
+}
+
+// ---- countdown plan to test day ----
+const TEST_DAY = '2026-12-05', LAST_DAY = '2026-12-05';
+// Set session lengths in minutes; days not listed share the remaining questions.
+const SET_MIN = {'2026-11-28':45, '2026-11-29':45, '2026-11-30':25, '2026-12-01':25, '2026-12-02':25, '2026-12-03':30, '2026-12-05':45};
+const EXTRA = ['2026-12-04']; // Friday of test week: extra time (new questions plus review)
+const NO_SCHOOL = ['2026-11-27']; // the day after Thanksgiving
+const OFF_WEIGHT = 2; // a day off gets twice the questions of a school day
+const isOff = k => { const [y,m,d] = k.split('-').map(Number), w = new Date(y, m-1, d).getDay(); return w === 0 || w === 6 || NO_SCHOOL.includes(k); };
+const dkey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const dlabel = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'}); };
+function planDays() {
+  const today = dkey(new Date()), out = [];
+  const d = new Date(); d.setHours(12,0,0,0);
+  while (dkey(d) <= LAST_DAY) { out.push(dkey(d)); d.setDate(d.getDate()+1); }
+  const doneToday = new Set(); allSessions().forEach(x => { if (dkey(new Date(x.t)) === today) (x.ids||[]).forEach(id => doneToday.add(id)); });
+  const left = pool("all").length, total = left + doneToday.size;
+  // Days with a set length get that many minutes of questions; the other days share whatever is left.
+  const spread = (t, idx) => { const o = {}; if (!idx.length) return o; const b0 = Math.floor(t/idx.length); let r = t - b0*idx.length; idx.forEach(i => { o[i] = b0 + (r > 0 ? 1 : 0); if (r > 0) r--; }); return o; };
+  const F = out.map((k,i) => k in SET_MIN ? i : -1).filter(i => i >= 0), V = out.map((k,i) => k in SET_MIN ? -1 : i).filter(i => i >= 0);
+  const ns = out.map(() => 0);
+  let used = 0; F.forEach(i => { ns[i] = Math.min(Math.floor(SET_MIN[out[i]]*60/PACE), total - used); used += ns[i]; });
+  const rest = total - used;
+  if (V.length) { const a2 = spread(rest, V); V.forEach(i => ns[i] = a2[i]); }
+  else if (out.length) ns[out.length-1] += rest;
+  const rows = out.map((k,i) => ({k, n: ns[i], off: isOff(k), today: k === today}));
+  return {today, rows, doneToday: doneToday.size, left};
+}
+const mins = n => Math.max(5, Math.ceil(n*PACE/60/5)*5);
+function countdown() {
+  const today = dkey(new Date());
+  if (today > TEST_DAY) return '';
+  const p = planDays(), todayRow = p.rows.find(r => r.today), misses = allMisses().length;
+  const daysToTest = Math.round((new Date(TEST_DAY+'T12:00') - new Date(today+'T12:00'))/86400000);
+  const head = `<h2 style="margin-top:6px">${daysToTest > 0 ? `${daysToTest} day${daysToTest>1?'s':''} until the SAT on ${dlabel(TEST_DAY)}` : 'Test day. Good luck!'}</h2>`;
+  const missBtn = misses ? `<button class="btn" id="allmiss">Review all my misses (${misses})</button>` : '';
+  if (!p.left) return `<section class="count">${head}<p class="note">All ${DATA.length} questions are done. Use the time left to review your misses.</p><div class="nav">${missBtn}</div></section>`;
+  const todayLeft = todayRow ? Math.max(0, todayRow.n - p.doneToday) : 0;
+  const kind = r => r.k === TEST_DAY ? 'Test day' : EXTRA.includes(r.k) ? 'Extra time' : r.off ? 'Day off' : 'School day';
+  return `<section class="count">${head}
+    <p class="note">Plan: finish all ${DATA.length} questions by ${dlabel(TEST_DAY)}: 45 minutes on weekends and test day, 25 to 30 minutes on school days, and the remaining questions on the two Fridays.</p>
+    ${todayRow ? `<div class="todaybox ${todayLeft?'':'done'}"><b>${todayLeft ? `Today: ${todayLeft} questions to go` : 'Today’s goal is done'}</b><span>${p.doneToday} of ${todayRow.n} done today${todayLeft ? ` · about ${mins(todayLeft)} minutes` : ''}</span></div>` : ''}
+    <table class="hist plan2"><thead><tr><th>Day</th><th></th><th class="n">Questions</th><th class="n">Practice time</th><th>Status</th></tr></thead><tbody>
+    ${p.rows.map(r => { return `<tr class="${r.today?'now':''}"><td>${esc(dlabel(r.k))}${r.today?' (today)':''}</td><td class="kind">${kind(r)}</td><td class="n">${r.n}</td><td class="n">${r.k in SET_MIN && r.n ? SET_MIN[r.k] : mins(r.n)} min</td><td>${r.today ? (todayLeft ? `${p.doneToday} of ${r.n} done` : 'Done') : EXTRA.includes(r.k) ? 'New questions + review all misses' : r.k === TEST_DAY ? '45-minute session' : ''}</td></tr>`; }).join('')}
+    </tbody></table>${missBtn ? `<div class="nav">${missBtn}</div>` : ''}</section>`;
+}
+
+function pacePanel() {
+  const ss = allSessions();
+  const answered = ss.reduce((t,x) => t + Object.keys(x.ans || {}).length, 0);
+  const shown = ss.reduce((t,x) => t + (x.n || 0), 0);
+  const unreached = shown - answered;
+  const secs = ss.reduce((t,x) => t + (x.used || 0), 0);
+  const p = planDays();
+  const planned = p.rows.reduce((t,r) => t + (r.k in SET_MIN && r.n ? SET_MIN[r.k] : mins(r.n)), 0);
+  if (!answered) return `<h2 style="margin-top:34px">Pace check (admin)</h2><p class="note">No answers yet. After her first session this shows her real pace and whether the planned time covers all ${DATA.length} questions.</p>`;
+  const pace = secs / answered, fits = Math.floor(planned*60/pace), short = Math.max(0, p.left - fits), extra = Math.ceil(short*pace/60);
+  const ok = pace <= PACE + 3;
+  return `<h2 style="margin-top:34px">Pace check (admin)</h2>
+  <div class="paceg">
+    <div><b class="${ok?'okc':'badc'}">${Math.round(pace)} sec</b><span>her average per question (plan assumes ${PACE})</span></div>
+    <div><b>${answered}</b><span>answered so far</span></div>
+    <div><b class="${unreached?'badc':''}">${unreached}</b><span>shown but not answered (clock ran out or skipped)</span></div>
+    <div><b class="${short?'badc':'okc'}">${short ? `${short} short` : 'On track'}</b><span>${short ? `at her pace, the planned ${planned} minutes cover ${fits} of the ${p.left} left; she needs about ${extra} more minutes` : `the planned ${planned} minutes cover the ${p.left} questions left`}</span></div>
+  </div>
+  <p class="note">Practice time counts only time spent answering. Reading feedback and the review at the end add about 10 to 15 minutes per sitting.</p>`;
+}
+
+function visitsPanel(list) {
+  const vs = (list || []).slice().sort((a,b) => b.start - a.start);
+  const hm = s => { s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return h ? `${h} h ${m} min` : m ? `${m} min ${x} s` : `${x} s`; };
+  const t = d => new Date(d).toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'});
+  const byWho = {}; vs.forEach(v => { byWho[v.who] = (byWho[v.who] || 0) + v.active; });
+  return `<h2 style="margin-top:34px">Logins and time spent (admin)</h2>
+  <p class="note">Every visit on every device: who, when, and how long the app tab was actually open in front of them. Time with the tab hidden or minimized is not counted. ${Object.entries(byWho).map(([w,a]) => `${esc(w)}: ${hm(a)} total`).join(' · ')}</p>
+  ${vs.length ? `<div class="scroll tablebox"><table class="hist stack"><thead><tr><th>Date</th><th>Who</th><th>Device</th><th>How</th><th>Opened</th><th>Last active</th><th class="n">Active time</th><th class="n">Questions answered</th></tr></thead><tbody>
+  ${vs.map(v => `<tr><td data-l="Date">${esc(new Date(v.start).toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}))}</td><td data-l="Who">${esc(v.who)}</td><td data-l="Device">${esc(v.device || '—')}<br><span class="note">${esc(v.did || '')} · screen ${esc(v.screen || '')}</span></td><td data-l="How">${v.fresh ? 'Signed in' : 'Already signed in'}</td><td data-l="Opened">${t(v.start)}</td><td data-l="Last active">${t(v.end)}</td><td data-l="Active time" class="n">${hm(v.active)}</td><td data-l="Questions answered" class="n">${v.answered}</td></tr>`).join('')}
+  </tbody></table></div>` : '<p class="note">No visits recorded yet.</p>'}`;
+}
+
+function allMisses() {
+  const log = answerLog();
+  return DATA.map((q,i) => ({i, q, x: log[q.i] ? log[q.i].x : undefined, seen: !!log[q.i]})).filter(o => o.seen && o.x !== o.q.a);
+}
+
+let adminFilter = 'all';
+function answerLog() {
+  const m = {};
+  allSessions().slice().reverse().forEach(s => (s.ids || []).forEach(id => { m[id] = {x:(s.ans||{})[id] || null, t:s.t}; }));
+  return m;
+}
+function adminTable() {
+  const log = answerLog();
+  const rows = DATA.map((q,i) => ({q, n:i+1, e:log[q.i]}));
+  const seen = rows.filter(r => r.e), right = seen.filter(r => r.e.x === r.q.a).length, wrong = seen.filter(r => r.e.x && r.e.x !== r.q.a).length, skipped = seen.filter(r => !r.e.x).length;
+  const shown = adminFilter === 'done' ? seen : adminFilter === 'wrong' ? seen.filter(r => r.e.x !== r.q.a) : rows;
+  return `<h2 style="margin-top:34px">All questions (admin)</h2>
+  <p class="note">${seen.length} of ${rows.length} seen · ${right} right · ${wrong} wrong · ${skipped} skipped</p>
+  <div class="seg" id="afilt"><button data-af="all" aria-pressed="${adminFilter==='all'}">All ${rows.length}</button><button data-af="done" aria-pressed="${adminFilter==='done'}">Seen ${seen.length}</button><button data-af="wrong" aria-pressed="${adminFilter==='wrong'}">Wrong or skipped ${wrong+skipped}</button></div>
+  <div class="scroll tablebox"><table class="hist stack answers"><thead><tr><th>#</th><th>Question ID</th><th>Question type</th><th>Right answer</th><th>Her answer</th><th>Result</th><th>Date</th></tr></thead><tbody>
+  ${shown.map(r => { const e = r.e, x = e && e.x, res = !e ? '' : x === r.q.a ? '<span class="tag ok">Right</span>' : x ? '<span class="tag bad">Wrong</span>' : '<span class="tag skip">Skipped</span>';
+    return `<tr><td data-l="#">${r.n}</td><td data-l="Question ID" class="mono">${esc(r.q.i)}</td><td data-l="Type">${esc(r.q.s)}</td><td data-l="Right answer">${esc(r.q.a)}</td><td data-l="Her answer">${e ? (x ? esc(x) : '—') : ''}</td><td data-l="Result">${res}</td><td data-l="Date">${e ? esc(new Date(e.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})) : ''}</td></tr>`; }).join('')}
+  </tbody></table></div>`;
+}
+
+function pastSessions(sess) {
+  return sess.length ? `<h2 style="margin-top:30px">Past sessions</h2><table class="hist"><thead><tr><th>Date</th><th>Focus</th><th class="n">Score</th><th class="n">Accuracy</th><th class="n">Projected</th><th></th></tr></thead><tbody>${sess.map(s => `<tr><td>${esc(new Date(s.t).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</td><td>${esc(s.focus||'')}</td><td class="n">${s.r} of ${s.n}</td><td class="n">${pct(s.r,s.n-(s.skip||[]).length)}</td><td class="n">${s.p1!=null?proj10(s.p1):'—'}</td><td class="n">${s.ids ? `<button class="btn quiet" data-t="${esc(s.t)}">Review</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '';
+}
+function withStore(st, fn) { const s0 = store, r0 = remote; store = st; remote = {seen:[], sessions:[]}; try { return fn(); } finally { store = s0; remote = r0; } }
+let OV = null; // admin overview from the server
+async function loadAdmin(useCache) {
+  const box = $('#adminpanels'); if (!box) return;
+  if (!useCache || !OV) { try { OV = await api('/api/admin/overview'); } catch(e) { box.innerHTML = '<p class="err">Could not load Samy’s progress from the server. Reload the page to try again.</p>'; return; } }
+  if (!$('#adminpanels')) return;
+  const st = Object.assign(blank(), OV.student.data || {});
+  const upd = OV.student.updated ? new Date(OV.student.updated).toLocaleString(undefined, {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : 'never';
+  box.innerHTML = withStore(st, () => `
+    <p class="lede">Samy’s progress, live from the server. Last saved: ${esc(upd)}.${st.active ? ' <b>She is in the middle of a session right now.</b>' : ''} <button class="btn quiet" id="refresh">Refresh</button></p>
+    ${scoreCard(true)}
+    ${countdown().replace(/<div class="nav"><button class="btn" id="allmiss">[^<]*<\/button><\/div>/g, '')}
+    ${pastSessions(allSessions().slice(0, 12))}
+    ${pacePanel()}
+    ${visitsPanel(OV.visits)}
+    ${adminTable()}`);
+  box.querySelectorAll('[data-af]').forEach(b => b.onclick = () => { adminFilter = b.dataset.af; const y = scrollY; loadAdmin(true).then(() => scrollTo(0, y)); });
+  box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const x = (st.sessions || []).find(z => z.t === b.dataset.t); if (x) viewResults(x); });
+  const rf = $('#refresh'); if (rf) rf.onclick = () => loadAdmin(false);
+}
+
+function askReset() {
+  const v = document.createElement('div'); v.className = 'veil';
+  v.innerHTML = '<div class="dlg" role="dialog" aria-modal="true"><h2>Reset Samy’s progress?</h2><p>Her session history, projected score and the list of questions she has done will be erased on every device. Her login history is kept. This can’t be undone.</p><div class="row"><button class="btn quiet" id="no">Cancel</button><button class="btn" id="yes">Reset her progress</button></div></div>';
+  document.body.appendChild(v);
+  v.querySelector('#no').onclick = () => v.remove();
+  v.querySelector('#yes').onclick = async () => {
+    try { await api('/api/admin/reset', {method:'POST', body: JSON.stringify({who:'student'})}); v.remove(); toast('Samy’s progress was reset'); OV = null; viewStart(); }
+    catch(e) { v.remove(); toast('Could not reach the server. Try again.'); }
+  };
+  v.querySelector('#no').focus();
+}
+
+function shuffle(a) { for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+
+function startSession() {
+  const p = planFor(pick.min, pick.focus);
+  if (!p.n) return;
+  const ids = shuffle(pool(pick.focus).map(q => q.i)).slice(0, p.n);
+  store.active = {ids, ans:{}, delta:{}, idx:0, sel:null, streak:0, paused:null, p0:projRaw(), start:Date.now(), end:Date.now()+p.secs*1000, secs:p.secs, focus:FOCUS.find(f => f.k===pick.focus).label};
+  save(); viewSession(); scrollTo(0,0);
+}
+
+function passageHTML(q) {
+  return q.img ? `<div class="imgwrap"><img src="${esc(q.img)}" alt="Passage with a graph, table, notes or underlined text"></div><p class="swipe note">Swipe sideways to read the whole passage.</p>` : q.p.map(x => `<p>${esc(x)}</p>`).join('');
+}
+
+// ---- projected score: rough estimate from hard-question accuracy ----
+// Anchored to her August 2026 Reading and Writing score (740) at her measured 68% on hard questions.
+const CURVE = [[0,600],[0.4,650],[0.5,690],[0.6,715],[0.683,740],[0.8,758],[0.9,772],[0.95,783],[1,800]];
+const PRIOR = 41/60; // her accuracy on 60 hard questions on paper before this app
+const WINDOW = 25, TARGET = 770;
+function curve(x) { for (let i = 1; i < CURVE.length; i++) { const [x0,y0] = CURVE[i-1], [x1,y1] = CURVE[i]; if (x <= x1) return y0 + (y1-y0)*(x-x0)/(x1-x0); } return 800; }
+// Her last 25 answers; until she has 25, the empty slots count at her paper accuracy.
+const recent = () => (store.hist || []).slice(-WINDOW);
+const accNow = () => { const h = recent(); return (h.reduce((a,b) => a+b, 0) + (WINDOW-h.length)*PRIOR)/WINDOW; };
+const projRaw = () => curve(accNow());
+const proj10 = v => Math.round(v);
+function scoreCard(big) {
+  const v = projRaw(), p = proj10(v), toGo = Math.max(0, TARGET - p);
+  const fill = Math.max(0, Math.min(100, (v-650)/(800-650)*100)), mark = (TARGET-650)/(800-650)*100;
+  return `<div class="proj ${big?'big':''}"><div><div class="plabel">Projected Reading and Writing score</div><div class="pnum" id="pnum">${p}</div></div>
+    <div class="pmeter"><div class="ptrack"><div class="pfill" id="pfill" style="width:${fill}%"></div><div class="pmark" style="left:${mark}%"><span>770 goal</span></div></div>
+    <div class="note">${toGo ? `${toGo} points to the goal · from your last ${WINDOW} hard answers (${Math.round(accNow()*100)}% right). A rough estimate, not an official score.` : 'At or above the 770 goal. Keep it there.'}</div></div>
+    <div class="remind"><b>Before every answer</b>${RULE}</div></div>`;
+}
+
+function viewSession() {
+  const a = store.active; if (!a) return viewStart();
+  a.delta = a.delta || {};
+  const q = BYID[a.ids[a.idx]], done = a.ans[q.i], sel = done || a.sel;
+  const ok = done && done === q.a;
+  const status = id => !a.ans[id] ? '' : (a.ans[id] === BYID[id].a ? 'okd' : 'badd');
+  let fb = '';
+  if (done) {
+    const d = a.delta[q.i] || 0;
+    fb = `<div class="fb ${ok?'good':'miss'}"><div class="fbhead"><span class="fbword">${ok?'Right!':'Not quite.'}</span>
+        <span class="delta ${d>=0?'up':'down'}">${d>=0?'▲ +':'▼ −'}${Math.abs(d).toFixed(1)} points</span>
+        ${a.streak > 1 && ok ? `<span class="streak">${a.streak} in a row</span>` : ''}</div>
+      ${ok ? `<details><summary>See why</summary><div class="why"><b>Why ${q.a} is right</b>${esc(q.w[L.indexOf(q.a)])}</div></details>`
+           : `<p>The answer is <b>${q.a}</b>. You chose ${done}. You’ll get the full explanation for this one in your review at the end.</p>`}</div>`;
+  }
+  app.innerHTML = `<div class="bar"><div class="in"><span class="pos">Question ${a.idx+1} of ${a.ids.length}</span><span class="qid">ID ${esc(q.i)}</span>
+      <span class="clock ${a.paused?'paused':''}" id="clock">${fmt(((a.paused||Date.now()) > a.end ? 0 : (a.end-(a.paused||Date.now())))/1000)}</span><button class="btn" id="fin">Finish</button></div>
+  <div class="coach"><div class="in"><div class="cscore"><span class="plabel">Projected score</span><span class="cnum" id="cnum">${proj10(a.anim ? a.anim.from : projRaw())}</span><span class="cdelta" id="cdelta"></span></div>
+    <div class="ctip"><b>Remember:</b> ${esc(SHORT[q.s] || RULE)}</div></div></div></div>
+  <div class="wrap" style="padding-top:8px">
+    <div class="spread ${q.img?'one':''}"><div class="passage">${passageHTML(q)}</div>
+      <div><div class="skill">${esc(q.s)} · Question ID ${esc(q.i)}</div><p class="stem">${esc(q.q)}</p>
+        ${q.c.map((c,i) => { const l = L[i], cls = done ? (l === q.a ? 'mk right' : l === done ? 'mk wrong' : 'mk') : ''; return `<button class="choice ${cls}" data-c="${l}" aria-pressed="${!done && sel===l}" ${done?'disabled':''}><span class="l">${l}</span><span>${esc(c)}</span></button>`; }).join('')}
+        ${fb}
+        <div class="nav">${done
+          ? `<span class="sp"></span><button class="go" id="next">${a.idx === a.ids.length-1 ? 'See results' : 'Next question'}</button>`
+          : `<button class="btn quiet" id="skip">Skip for now</button><span class="sp"></span><button class="go" id="check" ${sel?'':'disabled'}>Check answer</button>`}</div>
+      </div></div>
+    ${a.paused ? '<p class="note">The clock is paused until you go to the next question.</p>' : ''}
+    <div class="dots">${a.ids.map((id,i) => `<button class="dot ${status(id)} ${i===a.idx?'cur':''}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div>
+  </div>`;
+  app.querySelectorAll('.choice:not([disabled])').forEach(b => b.onclick = () => { a.sel = b.dataset.c; save(); viewSession(); });
+  const ck = $('#check'); if (ck) ck.onclick = () => check(q);
+  const sk = $('#skip'); if (sk) sk.onclick = () => { a.sel = null; move(nextOpen(a.idx)); };
+  const nx = $('#next'); if (nx) nx.onclick = () => { resume(); const n = nextOpen(a.idx); if (n === -1) finish(false); else move(n); };
+  app.querySelectorAll('.dot').forEach(b => b.onclick = () => { resume(); a.sel = null; move(+b.dataset.i); });
+  $('#fin').onclick = confirmFinish;
+  clearInterval(tick); tick = setInterval(clock, 500); clock();
+  if (a.anim) { const an = a.anim; delete a.anim; save(); animateScore(an.from, an.to); }
+}
+
+function animateScore(from, to) {
+  const el = $('#cnum'), dl = $('#cdelta'), d = to - from, up = d >= 0;
+  if (!el) return;
+  dl.textContent = (up ? '+' : '−') + Math.abs(d).toFixed(1);
+  dl.className = 'cdelta show ' + (up ? 'up' : 'down');
+  el.parentElement.classList.add(up ? 'flashup' : 'flashdown');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = proj10(to); return; }
+  const t0 = performance.now(), dur = 900;
+  const step = t => { const k = Math.min(1, (t-t0)/dur), e = 1 - Math.pow(1-k, 3); el.textContent = proj10(from + (to-from)*e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+function nextOpen(i) { const a = store.active, n = a.ids.length; for (let k = 1; k <= n; k++) { const j = (i+k) % n; if (!a.ans[a.ids[j]]) return j; } return -1; }
+function move(i) { const a = store.active; a.idx = i; save(); viewSession(); scrollTo(0,0); }
+function resume() { const a = store.active; if (a && a.paused) { const p = Date.now() - a.paused; a.end += p; a.pausedMs = (a.pausedMs || 0) + p; a.paused = null; save(); } }
+
+function check(q) {
+  const a = store.active; if (!a.sel || a.ans[q.i]) return;
+  if (visit) { visit.answered++; saveV(); }
+  const before = projRaw(), ok = a.sel === q.a;
+  a.ans[q.i] = a.sel; a.sel = null;
+  store.hist = [...(store.hist || []), ok ? 1 : 0].slice(-500);
+  a.delta[q.i] = projRaw() - before;
+  a.anim = {from: before, to: projRaw()};
+  a.streak = ok ? (a.streak || 0) + 1 : 0;
+  a.paused = Date.now();
+  save(); viewSession();
+  const fb = $('.fb'); if (fb) fb.scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+
+function clock() {
+  const a = store.active; if (!a) return clearInterval(tick);
+  if (a.paused) return;
+  const left = (a.end - Date.now())/1000, el = $('#clock');
+  if (left <= 0) { finish(true); return; }
+  if (el) { el.textContent = fmt(left); el.classList.toggle('low', left < 60); }
+}
+
+function confirmFinish() {
+  const a = store.active, un = a.ids.length - Object.keys(a.ans).length;
+  const v = document.createElement('div'); v.className = 'veil';
+  v.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h2>Finish now?</h2><p>${un ? `${un} question${un>1?'s are':' is'} still unanswered. They’ll count as skipped and won’t change your projected score.` : 'You’ve answered every question.'}</p><div class="row"><button class="btn quiet" id="keep">Keep working</button><button class="btn" id="done">Finish</button></div></div>`;
+  document.body.appendChild(v);
+  v.querySelector('#keep').onclick = () => v.remove();
+  v.querySelector('#done').onclick = () => { v.remove(); finish(false); };
+  v.querySelector('#keep').focus();
+}
+
+function finish(timeUp) {
+  clearInterval(tick);
+  document.querySelectorAll('.veil').forEach(v => v.remove());
+  resume();
+  const a = store.active; if (!a) return viewStart();
+  const sk = {}; let r = 0; const miss = [], skip = [];
+  a.ids.forEach(id => { const q = BYID[id], x = a.ans[id], ok = x === q.a; sk[q.s] = sk[q.s] || [0,0]; sk[q.s][0]++; if (ok) { sk[q.s][1]++; r++; } else if (x) miss.push(id); else skip.push(id); });
+  const used = Math.min(a.secs, (Date.now() - a.start - (a.pausedMs || 0))/1000);
+  const s = {t:new Date().toISOString(), focus:a.focus, n:a.ids.length, r, used:Math.round(used), secs:a.secs, sk, miss, skip, ids:a.ids, ans:a.ans, timeUp, p0:a.p0, p1:projRaw()};
+  store.sessions.push(s); store.seen = [...new Set([...store.seen, ...a.ids])]; store.active = null; save();
+  viewResults(s);
+}
+
+function summaryText(s) {
+  const sk = Object.entries(s.sk).sort((a,b) => (b[1][0]-b[1][1]) - (a[1][0]-a[1][1]));
+  const ans = Object.keys(s.ans || {}).length;
+  return `Practice session, ${new Date(s.t).toLocaleDateString()}: ${s.r} of ${ans || s.n} answered right${s.skip.length?` (${s.skip.length} skipped)`:''}.` +
+    (s.p0 != null ? ` Projected Reading and Writing score: ${proj10(s.p0)} to ${proj10(s.p1)}.` : '') + '\n' +
+    sk.map(([k,v]) => `${k}: ${v[1]} of ${v[0]}`).join('\n') +
+    '\n\n#\tQuestion ID\tType\tHer answer\tRight answer\tResult\n' +
+    (s.ids||[]).map((id,i) => { const q = BYID[id]; if (!q) return ''; const x = (s.ans||{})[id]; return `${i+1}\t${id}\t${q.s}\t${x||'-'}\t${q.a}\t${x===q.a?'Right':x?'Wrong':'Skipped'}`; }).join('\n');
+}
+
+function viewResults(s) {
+  clearInterval(tick);
+  const sk = Object.entries(s.sk).sort((a,b) => (a[1][1]/a[1][0]) - (b[1][1]/b[1][0]));
+  const worst = sk.find(([k,v]) => v[1] < v[0]);
+  const answered = s.n - s.skip.length;
+  const d = s.p0 != null ? s.p1 - s.p0 : null;
+  app.innerHTML = `<div class="wrap">
+    ${s.timeUp ? '<div class="banner">Time’s up</div>' : ''}
+    <div class="score"><div class="big">${s.r}<small> of ${answered}</small></div><div><h1 style="margin:0">${pct(s.r,answered)} right</h1><p class="lede" style="margin:4px 0 0">${s.miss.length} wrong · ${s.skip.length} skipped · ${fmt(s.used)} on the clock</p></div></div>
+    ${d != null ? `<p class="moved ${d>=0?'up':'down'}">This session moved your projected score ${d>=0?'up':'down'} ${Math.abs(d).toFixed(1)} points: ${proj10(s.p0)} → ${proj10(s.p1)}</p>` : ''}
+    ${scoreCard(false)}
+    <div class="rows">${sk.map(([k,v]) => { const f = v[1]/v[0]; return `<div class="r"><span>${esc(k)}</span><div class="track"><div class="fill ${f<.8?'low':''}" style="width:${Math.round(f*100)}%"></div></div><span class="n">${v[1]} of ${v[0]}</span></div>`; }).join('')}</div>
+    ${worst ? `<div class="tip"><b>Focus next time: ${esc(worst[0])}.</b> ${esc(TIPS[worst[0]]||'')}</div>` : `<div class="tip"><b>Every answered question right.</b> Try a longer session or a harder mix next time.</div>`}
+    <div class="nav">${s.miss.length+s.skip.length ? `<button class="go" id="rmiss">Review misses one by one (${s.miss.length+s.skip.length})</button>` : ''}
+      <button class="btn" id="rall">Review all ${s.n}</button><button class="btn" id="copy">Copy summary</button><button class="btn" id="again">New session</button></div>
+    <h2 style="margin-top:30px">All questions in this session</h2>
+    <table class="hist stack answers"><thead><tr><th>#</th><th>Question ID</th><th>Question type</th><th>Her answer</th><th>Right answer</th><th>Result</th></tr></thead><tbody>
+    ${s.ids.map((id,i) => { const q = BYID[id]; if (!q) return ''; const x = (s.ans||{})[id], ok = x === q.a;
+      return `<tr><td data-l="#">${i+1}</td><td data-l="Question ID" class="mono">${esc(id)}</td><td data-l="Type">${esc(q.s)}</td><td data-l="Her answer">${x ? esc(x) : '—'}</td><td data-l="Right answer">${esc(q.a)}</td><td data-l="Result"><span class="tag ${ok?'ok':x?'bad':'skip'}">${ok?'Right':x?'Wrong':'Skipped'}</span></td></tr>`; }).join('')}
+    </tbody></table>
+  </div>`;
+  const items = s.ids.map((id,i) => ({i, q:BYID[id], x:s.ans[id]})).filter(o => o.q);
+  const rm = $('#rmiss'); if (rm) rm.onclick = () => viewReview(s, items.filter(o => o.x !== o.q.a), 0);
+  $('#rall').onclick = () => viewReview(s, items, 0);
+  $('#again').onclick = () => { viewStart(); scrollTo(0,0); };
+  $('#copy').onclick = async () => {
+    const t = summaryText(s);
+    try { await navigator.clipboard.writeText(t); toast('Summary copied'); }
+    catch(e) { const ta = document.createElement('textarea'); ta.value = t; app.querySelector('.nav').after(ta); ta.select(); toast('Select and copy the text below'); }
+  };
+  scrollTo(0,0);
+}
+
+function viewReview(s, list, k) {
+  const back = () => s ? viewResults(s) : (viewStart(), scrollTo(0,0));
+  if (!list.length) return back();
+  const o = list[k];
+  app.innerHTML = `<div class="bar"><div class="in"><span class="pos">Review ${k+1} of ${list.length}</span><span class="sp" style="flex:1"></span><button class="btn" id="back">${s ? 'Back to results' : 'Back to start'}</button></div></div>
+    <div class="wrap" style="padding-top:12px">${itemHTML(o)}
+      <div class="nav"><button class="btn quiet" id="rp" ${k?'':'disabled'}>Previous</button><span class="sp"></span>
+        ${k < list.length-1 ? '<button class="go" id="rn">Next</button>' : '<button class="go" id="rd">Done reviewing</button>'}</div></div>`;
+  $('#back').onclick = back;
+  const rp = $('#rp'); if (rp) rp.onclick = () => viewReview(s, list, k-1);
+  const rn = $('#rn'); if (rn) rn.onclick = () => viewReview(s, list, k+1);
+  const rd = $('#rd'); if (rd) rd.onclick = back;
+  scrollTo(0,0);
+}
+
+function itemHTML(o) {
+  const {q, x} = o, ok = x === q.a;
+  const tag = ok ? '<span class="tag ok">Right</span>' : x ? `<span class="tag bad">Wrong: you chose ${x}</span>` : '<span class="tag skip">Skipped</span>';
+  return `<div class="item"><div class="ihead"><b>Question ${o.i+1}</b>${tag}<span class="note">${esc(q.s)} · ID ${esc(q.i)}</span></div><div class="body">
+    <div class="spread ${q.img?'one':''}"><div class="passage">${passageHTML(q)}</div><div><p class="stem">${esc(q.q)}</p>
+    ${q.c.map((c,i) => { const l = L[i], cls = l === q.a ? 'right' : (l === x ? 'wrong' : ''); return `<div class="choice mk ${cls}"><span class="l">${l}</span><span>${esc(c)}</span></div>`; }).join('')}
+    <div class="why"><b>Why ${q.a} is right</b>${esc(q.w[L.indexOf(q.a)])}</div>
+    ${x && !ok ? `<div class="why"><b>Why your answer, ${x}, is wrong</b>${esc(q.w[L.indexOf(x)])}</div>` : ''}
+    ${!ok && TIPS[q.s] ? `<div class="why"><b>The habit to use</b>${esc(TIPS[q.s])}</div>` : ''}
+  </div></div></div></div>`;
+}
+
+const isAdmin = () => !!ME && ME.role === 'admin';
+function viewLogin(msg) {
+  app.innerHTML = `<div class="wrap login"><h1>Road to 770</h1><p class="lede">Sign in to start practicing.</p>
+    <div id="lf" class="lform"><label>Username<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Password<input id="lp" type="password" autocomplete="current-password" autocapitalize="none" required></label>
+    ${msg ? `<p class="err">${esc(msg)}</p>` : ''}<button class="go" type="button" id="lgo">Sign in</button></div></div>`;
+  $('#lu').focus();
+  const tryIn = async () => {
+    const b = $('#lgo'); b.disabled = true; b.textContent = 'Signing in…';
+    const slow = setTimeout(() => { b.textContent = 'Waking up the server… this can take up to a minute'; }, 4000);
+    try {
+      const r = await fetch('/api/login', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username: $('#lu').value, password: $('#lp').value})});
+      const j = await r.json().catch(() => ({}));
+      clearTimeout(slow);
+      if (!r.ok) return viewLogin(j.error || 'Sign-in failed. Please try again.');
+      ME = j; await afterSignIn(true);
+    } catch(e) { clearTimeout(slow); viewLogin('Could not reach the server. Check your internet connection and try again.'); }
+  };
+  $('#lgo').onclick = tryIn;
+  ['#lu','#lp'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tryIn(); } }));
+}
+// ---- visit log: who used the app, when, and for how long the tab was active ----
+let visit = null, vTick = null, vTimer = null;
+const saveV = now => {
+  if (!visit) return;
+  const send = () => { const {_last, ...v} = visit; fetch('/api/visits', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({visit: v}), keepalive: true}).catch(() => {}); };
+  clearTimeout(vTimer); if (now) send(); else vTimer = setTimeout(send, 1500);
+};
+function tickV() {
+  if (!visit) return; const now = Date.now(), vis = document.visibilityState === 'visible';
+  if (vis && visit._last) visit.active += Math.min(now - visit._last, 60000) / 1000;
+  visit._last = vis ? now : null; visit.end = now; saveV(!vis);
+  if (!vis && savePending) pushState(true);
+}
+function deviceInfo() {
+  const ua = navigator.userAgent || '';
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'Chromebook' : /Linux/.test(ua) ? 'Linux' : 'Unknown device';
+  const br = /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  let id = null; try { id = localStorage.getItem('hardprep.device'); if (!id) { id = 'D-' + Math.random().toString(36).slice(2,6).toUpperCase(); localStorage.setItem('hardprep.device', id); } } catch(e) { id = 'D-????'; }
+  return {device: `${br} on ${os}`, screen: `${screen.width}×${screen.height}`, did: id};
+}
+function startVisit(fresh) {
+  endVisit();
+  visit = {id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), who: ME ? ME.name : '', fresh: !!fresh, ...deviceInfo(), start: Date.now(), end: Date.now(), active: 0, answered: 0, _last: document.visibilityState === 'visible' ? Date.now() : null};
+  saveV(true); clearInterval(vTick); vTick = setInterval(tickV, 15000);
+}
+function endVisit() { if (visit) { tickV(); visit = null; } clearInterval(vTick); }
+document.addEventListener('visibilitychange', tickV);
+addEventListener('pagehide', tickV);
+
+function signOut() {
+  endVisit();
+  const done = () => { ME = null; store = blank(); OV = null; viewLogin(); };
+  (savePending ? pushState(true) : Promise.resolve()).finally(() => fetch('/api/logout', {method:'POST', credentials:'same-origin'}).finally(done));
+}
+async function wasReset() {
+  try { localStorage.removeItem(LSK()); } catch(e) {}
+  clearInterval(tick); await loadState(); toast('Your progress was reset.'); pick.step = 0; viewStart();
+}
+function signedOutMidway() { if (!ME) return; endVisit(); ME = null; OV = null; viewLogin('Your sign-in has expired. Please sign in again.'); }
+async function afterSignIn(fresh) { await loadState(); startVisit(fresh); boot(); }
+
+function boot() {
+fetch('questions.json').then(r => r.json()).then(d => {
+  DATA = d; d.forEach(q => BYID[q.i] = q);
+  const a = store.active;
+  if (!isAdmin() && a && a.ids.every(id => BYID[id])) { if (Date.now() >= a.end) finish(true); else viewSession(); }
+  else { if (!isAdmin()) store.active = a && a.ids.every(id => BYID[id]) ? a : null; viewStart(); }
+}).catch(() => { app.innerHTML = '<div class="wrap"><h1>Road to 770</h1><p class="lede">The questions could not be loaded. Reload the page to try again.</p></div>'; });
+}
+(async () => {
+  app.innerHTML = '<div class="wrap"><h1>Road to 770</h1><p class="lede">Loading…</p></div>';
+  try { const r = await fetch('/api/me', {credentials:'same-origin'}); if (r.ok) { ME = await r.json(); await afterSignIn(false); } else viewLogin(); }
+  catch(e) { viewLogin('Could not reach the server. Check your internet connection and try again.'); }
+})();
+}
+</script>
+</body>
+</html>

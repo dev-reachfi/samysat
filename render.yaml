@@ -1,0 +1,37 @@
+# Render Blueprint: creates the database and the web service together.
+databases:
+  - name: road770-db
+    plan: free
+    databaseName: road770
+    user: road770
+
+services:
+  - type: web
+    name: road-to-770
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: road770-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: STUDENT_USERNAME
+        value: samy
+      - key: STUDENT_NAME
+        value: Samy
+      - key: ADMIN_USERNAME
+        value: subha
+      - key: ADMIN_NAME
+        value: Subha
+      # You type these two in when Render asks during setup.
+      - key: STUDENT_PASSWORD
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
